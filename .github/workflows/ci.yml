@@ -6,21 +6,33 @@ on:
   pull_request:
     branches: ["main"]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  # Lint, guarda editorial, build e sintaxe do servidor.
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+      - name: Checkout (SHA avaliado)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
 
       - name: Setup pnpm
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
         with:
           version: 10.34.6
           run_install: false
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: 20
           cache: pnpm
@@ -28,17 +40,182 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Registrar SHA e ambiente
+        run: |
+          echo "SHA avaliado: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "node $(node -v) | pnpm $(pnpm -v) | $(uname -sr) | ${ImageOS:-?} ${ImageVersion:-?}" | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Lint
         run: pnpm run lint
 
       - name: Editorial guard
         run: pnpm run check:editorial
 
-      - name: Type check
-        run: pnpm exec tsc -b
-
       - name: Build
         run: pnpm run build
 
       - name: Check API syntax
         run: node --check server/index.mjs && node --check server/maas.mjs && node --check server/validator.mjs
+
+  # Falha de COMPILACAO (tipos). Independente dos testes.
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (SHA avaliado)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.34.6
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Registrar SHA e versoes
+        run: |
+          echo "SHA avaliado: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "node $(node -v) | pnpm $(pnpm -v) | tsc $(pnpm exec tsc -v)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Type check
+        run: pnpm exec tsc -b
+
+  # Falha de TESTE (unitarios). Nao depende do typecheck: vitest transpila sem checar tipos.
+  vitest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout (SHA avaliado)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.34.6
+          run_install: false
+
+      - name: Setup Node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Registrar SHA e versoes
+        run: |
+          echo "SHA avaliado: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "node $(node -v) | pnpm $(pnpm -v) | vitest $(pnpm exec vitest --version)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Vitest
+        run: pnpm exec vitest --run --reporter=default --reporter=json --outputFile.json=vitest-resultado.json
+
+      - name: Contagem de testes
+        if: always()
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          if (!fs.existsSync("vitest-resultado.json")) { console.log("sem relatorio vitest"); process.exit(0); }
+          const j = JSON.parse(fs.readFileSync("vitest-resultado.json", "utf8"));
+          const ign = (j.numPendingTests || 0) + (j.numTodoTests || 0);
+          const l = `Vitest: coletados=${j.numTotalTests} aprovados=${j.numPassedTests} reprovados=${j.numFailedTests} ignorados=${ign} arquivos=${j.numTotalTestSuites}`;
+          console.log(l);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, l + "\n");
+          EOF
+
+      - name: Artefato vitest
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vitest-resultado
+          path: vitest-resultado.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  # Falha EXPERIMENTAL: reproducao do H1 r2 (validacao/h1-executar.ts), separada dos testes.
+  # Nao altera protocolo, avaliador, fixtures nem o resultado registrado: grava a
+  # reproducao fora do repositorio (H1_SAIDA) e compara com o registro, ignorando "ambiente".
+  h1-reproducao:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout (SHA avaliado)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+        with:
+          version: 10.34.6
+          run_install: false
+
+      - name: Setup Node (22, como no registro do H1 r2)
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Registrar SHA e versoes
+        run: |
+          echo "SHA avaliado: $(git rev-parse HEAD)" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "node $(node -v) | pnpm $(pnpm -v)" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Reproduzir H1 r2
+        env:
+          H1_SAIDA: ${{ runner.temp }}/h1-reproducao.json
+        run: pnpm exec tsx validacao/h1-executar.ts
+
+      - name: Comparar com o resultado registrado
+        env:
+          REPRODUCAO: ${{ runner.temp }}/h1-reproducao.json
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const reg = JSON.parse(fs.readFileSync("validacao/resultados/h1-v1.1-r2.json", "utf8"));
+          const rep = JSON.parse(fs.readFileSync(process.env.REPRODUCAO, "utf8"));
+          delete reg.ambiente; delete rep.ambiente;
+          const dif = [];
+          const cmp = (a, b, p) => {
+            if (a && b && typeof a === "object" && typeof b === "object") {
+              for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) cmp(a[k], b[k], p + "/" + k);
+            } else if (JSON.stringify(a) !== JSON.stringify(b)) dif.push(p);
+          };
+          cmp(reg, rep, "");
+          const l = dif.length === 0
+            ? `H1 r2: reproducao IDENTICA ao registro (exceto ambiente). passou=${rep.passou} resumoConfig=${rep.resumoConfig}`
+            : `H1 r2: DIVERGENCIA em ${dif.length} campo(s): ${dif.slice(0, 20).join(", ")}`;
+          console.log(l);
+          fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, l + "\n");
+          if (dif.length > 0) process.exit(1);
+          EOF
+
+      - name: Artefatos H1 (reproducao e registro)
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: h1-r2-evidencias
+          path: |
+            ${{ runner.temp }}/h1-reproducao.json
+            validacao/resultados/h1-v1.1-r2.json
+          retention-days: 7
+          if-no-files-found: warn
