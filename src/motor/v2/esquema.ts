@@ -111,7 +111,7 @@ export function validarConfiguracaoV2(entrada: unknown): ResultadoValidacao<Conf
       rho2Alto: gentner?.sigmaAlto,
     },
   });
-  if (!comum.ok) {
+  if ("erros" in comum) {
     erros.push(...comum.erros.filter((item) => !item.caminho.startsWith("/homologica") && !item.caminho.startsWith("/gentner")));
   }
   if (erros.length > 0 || !comum.ok || !homologica || !thetaS || !gentner) {
