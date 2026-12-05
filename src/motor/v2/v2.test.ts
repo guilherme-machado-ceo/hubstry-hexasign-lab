@@ -23,7 +23,7 @@ function contexto(fonte: Dominio, alvo: Dominio) {
   return criarContextoAvaliacao(fonte, alvo, { ...CONFIG_TESTE, homologica: { exige: { rho2: 0 }, ordem: ["sistematicidade", "rho1", "chaveCanonica"] } });
 }
 function valido<T>(resultado: { ok: true; valor: T } | { ok: false; erros: unknown }): T {
-  if (!resultado.ok) throw new Error(JSON.stringify(resultado.erros));
+  if ("erros" in resultado) throw new Error(JSON.stringify(resultado.erros));
   return resultado.valor;
 }
 
