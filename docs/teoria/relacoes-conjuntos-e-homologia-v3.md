@@ -19,7 +19,7 @@ O autor também definiu que o HexaSign tem **duas funções**, e não uma: avali
 
 Em ambas, o objeto é um par de domínios descritos como estruturas relacionais tipadas (v2, Definição 1), e a ligação entre eles é um mapeamento injetivo m: E_S ⇀ E_T entre entidades.
 
-- **Avaliação.** O mapeamento é dado. O motor devolve o perfil das seis relações e o diagnóstico. A operação já existe como `inferir`. Avaliar um único artefato, no sentido da v1 ("como as partes deste artefato se relacionam"), corresponde a mapear partes do mesmo artefato umas nas outras.
+- **Avaliação.** O mapeamento é dado. O objetivo é que o motor devolva o perfil das seis relações e o diagnóstico. Hoje isso ainda não existe: `inferir` (v1) devolve mapeamento e inferências, e `inferirV2` devolve homologia (π, σ, ι) e inferências; nenhuma das duas expõe o perfil das seis relações. Expor esse perfil na avaliação é trabalho a fazer. Avaliar um único artefato, no sentido da v1 ("como as partes deste artefato se relacionam"), corresponde a mapear partes do mesmo artefato umas nas outras.
 - **Criação.** O mapeamento é procurado. O motor devolve as melhores analogias segundo a modalidade pedida (heurística, funcional ou homológica). A operação já existe como `mapear` e `buscar`.
 
 A leitura escalar f(A) e Π(A) = f(A)^(1/π) da v1 continua opcional e posterior (tarefa 8), apenas como leitura sobre o perfil, nunca como objetivo de busca.
@@ -50,7 +50,12 @@ A leitura escalar f(A) e Π(A) = f(A)^(1/π) da v1 continua opcional e posterior
 - um predicado binário marcado como ordem estrita (irreflexivo e transitivo), por exemplo `precede`, `maior-que`, `deriva-de`;
 - um atributo numérico, que induz ordem pelas posições.
 
-Para cada ordem declarada nos dois domínios, ρ₁ᶜ(m) é a fração de pares de entidades mapeadas cuja comparação é preservada nos dois sentidos, contando empates como no tau-b. O perfil reporta ρ₁ᶜ por ordem e a média entre as ordens avaliáveis. Sem ordem declarada, ρ₁ᶜ é indefinido.
+Duas medidas ficam separadas, porque respondem a perguntas diferentes:
+
+- **teste de semelhança (binário):** m é um isomorfismo de ordem, isto é, bijeção entre as entidades e preservação da ordem nos dois sentidos para todos os pares. Esse é o sentido estrito de Cantor;
+- **escore de concordância (gradual):** ρ₁ᶜ(m) é a fração de pares de entidades mapeadas cuja comparação é preservada nos dois sentidos, contando empates como no tau-b.
+
+O escore alto não implica o teste verdadeiro, porque o escore ignora entidades sem par e tolera pares discordantes. O perfil reporta as duas medidas por ordem declarada, além da média do escore entre as ordens avaliáveis. Sem ordem declarada, ambas são indefinidas.
 
 A semelhança de superfície atual (ρ₁ v1) não desaparece: passa a ser leitura auxiliar da modalidade heurística da TICA (Seção 7.2), sob outro nome. **[Decisão do autor]** o nome dessa leitura auxiliar.
 
@@ -65,6 +70,8 @@ A semelhança de superfície atual (ρ₁ v1) não desaparece: passa a ser leitu
 - π(S→T) é a preservação relacional na ida (já existe, ADR-018);
 - π(T→S) é a preservação relacional na volta, calculada com m⁻¹ sobre as relações do alvo;
 - ρ₄ᶜ(m) = min(π(S→T), π(T→S)) / max(π(S→T), π(T→S)), com ρ₄ᶜ = 1 quando as duas são iguais e indefinido quando ambas são zero.
+
+A razão mede equilíbrio entre as direções, e não força da analogia: ida e volta com 10% de preservação dão ρ₄ᶜ = 1. Por isso o perfil mostra sempre os dois valores, π(S→T) e π(T→S), ao lado da razão, e nenhuma leitura usa a razão sozinha.
 
 O código já calcula ida e volta em `detectarIsomorfismo` (`src/motor/relacoes/rho2-homologia.ts`), o que reduz o custo de implementação. O componente de escala atual sai de ρ₄ e fica disponível como leitura de proporção. **[Decisão do autor]** onde a proporção entra no perfil.
 
@@ -99,12 +106,16 @@ Exemplos de uso: duas leis que derivam do mesmo artigo da Constituição; duas v
 
 As duas homologias são eixos independentes, e o cruzamento é informativo:
 
+Os campos de origem são opcionais. Origem desconhecida não é o mesmo que ausência de ancestral comum. Por isso, "sem ancestral comum" só vale quando os dois domínios registram as suas cadeias de origem até a raiz e essas cadeias não se encontram; essa é a evidência de origens independentes. Quando falta o registro de origem em qualquer dos lados, a leitura é "origem indeterminada".
+
 | Mesma estrutura | Ancestral comum | Leitura |
 |---|---|---|
 | sim | sim | homologia plena: herdou e manteve a estrutura |
-| sim | não | convergência: estrutura igual sem origem comum |
+| sim | não, com origens independentes registradas | convergência: estrutura igual sem origem comum |
+| sim | origem indeterminada | estrutura igual; origem não verificável |
 | não | sim | divergência: origem comum, estrutura alterada |
-| não | não | sem homologia |
+| não | não, com origens independentes registradas | sem homologia |
+| não | origem indeterminada | estrutura diferente; origem não verificável |
 
 No direito, por exemplo, "divergência" sinaliza uma norma derivada que se afastou da norma de origem, e "convergência" sinaliza soluções iguais adotadas de forma independente.
 

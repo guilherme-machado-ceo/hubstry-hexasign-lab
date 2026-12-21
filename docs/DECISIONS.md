@@ -12,14 +12,17 @@ Decided by: autor da teoria
 
 Decision:
 1. O HexaSign tem duas funções sobre o mesmo motor e as mesmas seis relações: avaliar a
-   significância de um par de domínios com mapeamento dado (`inferir`) e criar analogias
-   procurando o mapeamento (`mapear`, `buscar`).
+   significância de um par de domínios com mapeamento dado e criar analogias procurando o
+   mapeamento (`mapear`, `buscar`). Na avaliação, devolver o perfil das seis relações é
+   objetivo, não saída atual: `inferir` e `inferirV2` ainda não expõem esse perfil.
 2. Similitude, equivalência e simetria passam a ter o sentido da teoria dos conjuntos:
    similitude como semelhança de conjuntos ordenados (bijeção que preserva a ordem),
    equivalência como equipotência (bijeção) e simetria como propriedade de relação simétrica,
    aplicada à própria analogia (vale de S para T e de T para S).
 3. A analogia homológica se bifurca em homologia semiótica, por estrutura (π, σ e ι do
-   ADR-018), e homologia biológica, por descendência de um ancestral comum.
+   ADR-018), e homologia biológica, por descendência de um ancestral comum. Origem
+   desconhecida é registrada como "origem indeterminada", e não como ausência de ancestral
+   comum; "convergência" exige evidência de origens independentes.
 4. As fórmulas de `docs/teoria/relacoes-conjuntos-e-homologia-v3.md` marcadas como
    [Proposta] dependem de aprovação do autor antes de virar código.
 
