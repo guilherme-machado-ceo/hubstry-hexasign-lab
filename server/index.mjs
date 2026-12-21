@@ -13,6 +13,13 @@ const PHI = (1 + Math.sqrt(5)) / 2;
 const relationKeys = ['similitude','homology','equivalence','symmetry','equilibrium','compensation'];
 const ALLOWED_ORIGIN = 'https://hubstry-hexasign-lab.vercel.app';
 
+// A observação por IA é opcional e fica desligada por padrão. Liga com
+// AI_OBSERVATION_ENABLED=true, e só quando MAAS_BASE_URL e MAAS_API_KEY existem.
+const aiObservationEnabled = () =>
+  process.env.AI_OBSERVATION_ENABLED === 'true' &&
+  Boolean(process.env.MAAS_BASE_URL) &&
+  Boolean(process.env.MAAS_API_KEY);
+
 const calculateGoldenNorm = (vector) =>
   Math.sqrt(vector.reduce((acc, val, index) => acc + Math.pow(PHI, index) * val * val, 0));
 
@@ -74,7 +81,14 @@ async function route(req, res) {
     return send(res, 200, { ok: true, service: 'hexasign-lab', aiAuthority: 'deterministic-engine' });
   }
 
+  if (req.method === 'GET' && req.url === '/api/capabilities') {
+    return send(res, 200, { aiObservation: aiObservationEnabled() });
+  }
+
   if (req.method === 'POST' && req.url === '/api/maas/observe') {
+    if (!aiObservationEnabled()) {
+      return send(res, 503, { error: 'Observação IA desativada: nenhum provedor de IA configurado.' });
+    }
     try {
       const body = await readJson(req);
       const text = typeof body.text === 'string' ? body.text.trim() : '';

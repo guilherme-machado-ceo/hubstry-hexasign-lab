@@ -49,3 +49,19 @@ export async function requestMaaSObservation(
   }
   return body as AIObservationResult;
 }
+
+/**
+ * Pergunta ao servidor se a observação por IA está ligada. Qualquer falha
+ * (rota ausente, resposta não-JSON, erro de rede) conta como desligada, para
+ * a interface nunca oferecer um botão que termina em erro.
+ */
+export async function fetchAIObservationAvailable(): Promise<boolean> {
+  try {
+    const response = await fetch(`${API_BASE}/api/capabilities`, { headers: { Accept: 'application/json' } });
+    if (!response.ok) return false;
+    const body: unknown = JSON.parse(await response.text());
+    return (body as { aiObservation?: unknown })?.aiObservation === true;
+  } catch {
+    return false;
+  }
+}

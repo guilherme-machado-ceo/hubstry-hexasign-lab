@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { analyzeSignificance, HexaMetrics } from '@/lib/hexa-engine';
 import { readProfile } from '@/lib/profile-reading';
-import { requestMaaSObservation, ObservationRejectedError } from '@/lib/ai/client';
+import { fetchAIObservationAvailable, requestMaaSObservation, ObservationRejectedError } from '@/lib/ai/client';
 import type { AIObservationResult } from '@/lib/ai/types';
 import HexaRadar from './HexaRadar';
 import { CheckCircle2, Sparkles, ShieldCheck, Loader2, BookOpen } from 'lucide-react';
@@ -19,6 +19,13 @@ export const SignificanceAnalyzer: React.FC = () => {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState<string | null>(null);
   const [aiRejection, setAiRejection] = useState<string[] | null>(null);
+  const [aiAvailable, setAiAvailable] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    fetchAIObservationAvailable().then((available) => { if (active) setAiAvailable(available); });
+    return () => { active = false; };
+  }, []);
 
   const handleAnalyze = () => {
     const text = inputText.trim();
@@ -76,7 +83,7 @@ export const SignificanceAnalyzer: React.FC = () => {
           </div>
           <CardTitle className="text-2xl text-white">Analise um artefato</CardTitle>
           <CardDescription className="max-w-xl text-slate-400">
-            Comece pela questão: como as partes deste artefato se relacionam? O motor HexaSign estima, por meio de proxies determinísticos, os seis graus relacionais. A IA é apenas uma camada de observação e não pode alterar o resultado determinístico.
+            Comece pela questão: como as partes deste artefato se relacionam? O motor HexaSign estima, por meio de proxies determinísticos, os seis graus relacionais.{aiAvailable && ' A IA é apenas uma camada de observação e não pode alterar o resultado determinístico.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -88,8 +95,12 @@ export const SignificanceAnalyzer: React.FC = () => {
             <li><span className="font-mono text-amber-300/80">3</span> Perfil Π(A)</li>
             <li aria-hidden>→</li>
             <li><span className="font-mono text-amber-300/80">4</span> Formalismo (aba Método)</li>
-            <li aria-hidden>→</li>
-            <li><span className="font-mono text-amber-300/80">5</span> Observação da IA</li>
+            {aiAvailable && (
+              <>
+                <li aria-hidden>→</li>
+                <li><span className="font-mono text-amber-300/80">5</span> Observação da IA</li>
+              </>
+            )}
           </ol>
           <Textarea
             aria-label="Artefato para análise"
@@ -106,15 +117,17 @@ export const SignificanceAnalyzer: React.FC = () => {
               <Button onClick={handleAnalyze} disabled={!inputText.trim()} className="bg-amber-400 text-slate-950 hover:bg-amber-300">
                 <Sparkles className="mr-2 h-4 w-4" /> Executar análise
               </Button>
-              <Button onClick={handleAIObservation} disabled={!metrics || aiLoading} variant="outline" className="border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800">
-                {aiLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
-                Observação IA
-              </Button>
+              {aiAvailable && (
+                <Button onClick={handleAIObservation} disabled={!metrics || aiLoading} variant="outline" className="border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800">
+                  {aiLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ShieldCheck className="mr-2 h-4 w-4" />}
+                  Observação IA
+                </Button>
+              )}
             </div>
           </div>
-          <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-3 text-xs text-slate-500">
+          {aiAvailable && <div className="rounded-lg border border-slate-800 bg-slate-900/50 p-3 text-xs text-slate-500">
             <span className="font-semibold text-slate-300">Camada de observação:</span> a matemática calcula; a IA apenas observa e interpreta os números já calculados — o engine determinístico continua sendo a autoridade matemática. O que o proxy não mede permanece explicitamente não determinado.
-          </div>
+          </div>}
           {aiError && <div className="rounded-lg border border-red-900/60 bg-red-950/20 p-3 text-xs text-red-300">{aiError}</div>}
           {aiRejection && (
             <div className="rounded-lg border border-amber-400/40 bg-amber-950/20 p-4 space-y-2">
