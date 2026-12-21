@@ -5,6 +5,40 @@ Formato: ADR leve (status, data, decisão, motivo, impacto). Decisões novas ent
 
 ---
 
+## ADR-020 — Duas funções do HexaSign, três relações da teoria dos conjuntos e as duas homologias
+Status: accepted (direção); fórmulas pendentes de aprovação
+Date: 2026-12-21
+Decided by: autor da teoria
+
+Decision:
+1. O HexaSign tem duas funções sobre o mesmo motor e as mesmas seis relações: avaliar a
+   significância de um par de domínios com mapeamento dado (`inferir`) e criar analogias
+   procurando o mapeamento (`mapear`, `buscar`).
+2. Similitude, equivalência e simetria passam a ter o sentido da teoria dos conjuntos:
+   similitude como semelhança de conjuntos ordenados (bijeção que preserva a ordem),
+   equivalência como equipotência (bijeção) e simetria como propriedade de relação simétrica,
+   aplicada à própria analogia (vale de S para T e de T para S).
+3. A analogia homológica se bifurca em homologia semiótica, por estrutura (π, σ e ι do
+   ADR-018), e homologia biológica, por descendência de um ancestral comum.
+4. As fórmulas de `docs/teoria/relacoes-conjuntos-e-homologia-v3.md` marcadas como
+   [Proposta] dependem de aprovação do autor antes de virar código.
+
+Reason:
+A v1 da Álgebra foi redigida em interação com modelos de linguagem, e parte da intenção do
+autor se perdeu: as três relações de origem na teoria dos conjuntos receberam definições de
+outra natureza, e só um dos dois sentidos de homologia foi formalizado. Na teoria dos
+conjuntos, a cadeia isomorfismo total ⇒ similitude ⇒ equivalência é demonstrável, ao
+contrário do Teorema 3.1 da v1, que punha similitude abaixo de equivalência.
+
+Impact:
+Nenhum código muda nesta decisão. Configuração v1, trilha v2, H1 r2 e ADR-019 permanecem.
+As novas formulações entram como novas versões de relação, com configuração própria. O
+esquema precisará de ordem declarada (predicado de ordem estrita ou atributo numérico) e de
+campos opcionais de origem (`ancestrais` no domínio, `derivaDe` na entidade). Qualquer
+execução sobre casos de validação exige um novo pré-registro (`validacao/criterios.v1.3.md`).
+
+---
+
 ## ADR-019 — v2 como regra padrão do produto e tabela de correspondência um para um
 Status: accepted
 Date: 2026-12-21
