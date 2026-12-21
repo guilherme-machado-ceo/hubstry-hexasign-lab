@@ -149,7 +149,7 @@ jobs:
 
   # Falha EXPERIMENTAL: reproducao do H1 r2 (validacao/h1-executar.ts), separada dos testes.
   # Nao altera protocolo, avaliador, fixtures nem o resultado registrado: grava a
-  # reproducao fora do repositorio (H1_SAIDA) e compara com o registro, ignorando "ambiente".
+  # reproducao fora do repositorio (H1_SAIDA) e compara com o registro, ignorando "ambiente", versaoMotor e modoNormal.resumoSaida (ADR-018).
   h1-reproducao:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -193,7 +193,12 @@ jobs:
           const fs = require("fs");
           const reg = JSON.parse(fs.readFileSync("validacao/resultados/h1-v1.1-r2.json", "utf8"));
           const rep = JSON.parse(fs.readFileSync(process.env.REPRODUCAO, "utf8"));
-          delete reg.ambiente; delete rep.ambiente;
+          // Mesma normalizacao do ADR-018 e de src/motor/h1-regressao-v1.test.ts:
+          // ambiente, versaoMotor no topo e modoNormal.resumoSaida. resumoEntrada segue estrito.
+          for (const r of [reg, rep]) {
+            delete r.ambiente; delete r.versaoMotor;
+            for (const c of r.casos ?? []) if (c.modoNormal) delete c.modoNormal.resumoSaida;
+          }
           const dif = [];
           const cmp = (a, b, p) => {
             if (a && b && typeof a === "object" && typeof b === "object") {
@@ -202,7 +207,7 @@ jobs:
           };
           cmp(reg, rep, "");
           const l = dif.length === 0
-            ? `H1 r2: reproducao IDENTICA ao registro (exceto ambiente). passou=${rep.passou} resumoConfig=${rep.resumoConfig}`
+            ? `H1 r2: reproducao IDENTICA ao registro (exceto ambiente, versaoMotor e modoNormal.resumoSaida). passou=${rep.passou} resumoConfig=${rep.resumoConfig}`
             : `H1 r2: DIVERGENCIA em ${dif.length} campo(s): ${dif.slice(0, 20).join(", ")}`;
           console.log(l);
           fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, l + "\n");
