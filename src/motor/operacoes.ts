@@ -31,6 +31,7 @@ import {
   type Inferencia,
 } from "./inferencia";
 import {
+  diagnosticarGentner,
   selecionarPorModalidade,
   type CategoriaGentner,
   type MelhorCandidatoRejeitado,
@@ -93,8 +94,23 @@ export interface EntradaInferir {
   correspondencias?: TabelaCorrespondencia;
 }
 
+/**
+ * Avaliação do mapeamento dado: o perfil das seis relações com as definições vigentes,
+ * o mesmo que `mapear` mostra para um mapeamento candidato. Não aplica limiar de modalidade.
+ */
+export interface AvaliacaoInferir {
+  perfil: Perfil;
+  perfilBinario?: PerfilBinario;
+  sistematicidade: number | null;
+  isomorfismo: boolean;
+  categoriaGentner: CategoriaGentner;
+  justificativaDiagnostico?: string;
+  alertas: string[];
+}
+
 export interface ResultadoInferir extends MetadadosResultado {
   mapeamento: Mapeamento;
+  avaliacao: AvaliacaoInferir;
   inferencias: Inferencia[];
   conflitos: ConflitoPredicadoInferencia[];
 }
@@ -318,10 +334,24 @@ export async function inferir(
     avaliacao.versoesRelacoes,
     sha256,
   );
+  const diagnostico = diagnosticarGentner(avaliacao.perfil[0], avaliacao.perfil[1], entrada.config);
   return finalizar(
     {
       ...metadados,
       mapeamento: mapeamentoCanonico,
+      avaliacao: {
+        perfil: avaliacao.perfil,
+        ...(avaliacao.perfilBinario === undefined
+          ? {}
+          : { perfilBinario: avaliacao.perfilBinario }),
+        sistematicidade: avaliacao.sistematicidade,
+        isomorfismo: avaliacao.isomorfismo,
+        categoriaGentner: diagnostico.categoria,
+        ...(diagnostico.justificativa === undefined
+          ? {}
+          : { justificativaDiagnostico: diagnostico.justificativa }),
+        alertas: diagnostico.alertas,
+      },
       inferencias: resultadoInferencias.inferencias,
       conflitos: resultadoInferencias.conflitos,
     },

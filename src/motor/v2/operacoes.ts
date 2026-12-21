@@ -87,8 +87,24 @@ export interface ResultadoMapearV2 extends MetadadosResultadoV2 {
   justificativaVazio?: string;
   melhorCandidatoRejeitado?: { mapeamento: Mapeamento; perfil: Perfil; homologia: HomologiaV2; motivo: string };
 }
+/**
+ * Avaliação do mapeamento dado na trilha v2: o perfil das seis relações (ρ₂ = π), os
+ * componentes de ρ₄ e ρ₅ e o diagnóstico de Gentner, iguais aos de `mapearV2` para o mesmo
+ * mapeamento. Não aplica limiar de modalidade.
+ */
+export interface AvaliacaoInferirV2 {
+  perfil: Perfil;
+  rho4: ComponentesRho4V2;
+  rho5: ComponentesRho5V2;
+  sistematicidade: number | null;
+  isomorfismo: boolean;
+  categoriaGentner: CategoriaGentnerV2;
+  justificativaDiagnostico?: string;
+  alertas: string[];
+}
 export interface ResultadoInferirV2 extends MetadadosResultadoV2 {
   mapeamento: Mapeamento;
+  avaliacao: AvaliacaoInferirV2;
   homologia: HomologiaV2;
   inferencias: InferenciaV2[];
   rejeitadas: InferenciaRejeitadaV2[];
@@ -126,7 +142,7 @@ function candidatos(entrada: EntradaMapearV2): { candidatos: CandidatoBusca[]; c
   return { candidatos: buscaGulosa(entrada.fonte, entrada.alvo, entrada.modalidade, formarNucleos(hipoteses, contexto), contexto), contexto };
 }
 
-function avaliarV2(fonte: Dominio, alvo: Dominio, candidato: CandidatoBusca, contexto: ReturnType<typeof criarContextoAvaliacao>, config: ConfiguracaoMotorV2, modalidade: Modalidade): AvaliacaoMapeamentoV2 {
+function avaliarV2(fonte: Dominio, alvo: Dominio, candidato: CandidatoBusca, contexto: ReturnType<typeof criarContextoAvaliacao>, config: ConfiguracaoMotorV2, modalidade?: Modalidade): AvaliacaoMapeamentoV2 {
   const inferencias = inferirRelacoesV2(fonte, alvo, candidato.mapeamento, contexto);
   const homologia = calcularHomologiaV2(fonte, candidato.mapeamento, contexto, inferencias, config.homologica.ordemMinima);
   const rho4 = avaliarRho4V2(fonte, alvo, candidato.mapeamento, contexto);
@@ -191,12 +207,18 @@ export async function mapearV2(entrada: EntradaMapearV2, sha256: FuncaoSha256): 
 export async function inferirV2(entrada: EntradaInferirV2, sha256: FuncaoSha256): Promise<ResultadoInferirV2> {
   const configBusca = configuracaoBuscaV1(entrada.config);
   const contexto = criarContextoAvaliacao(entrada.fonte, entrada.alvo, configBusca, entrada.correspondencias);
-  const avaliacao = avaliarCandidato(entrada.fonte, entrada.alvo, entrada.mapeamento, contexto);
-  const mapeamento = avaliacao.mapeamento;
-  const inferencias = inferirRelacoesV2(entrada.fonte, entrada.alvo, mapeamento, contexto);
-  const homologia = calcularHomologiaV2(entrada.fonte, mapeamento, contexto, inferencias, entrada.config.homologica.ordemMinima);
+  const candidato = avaliarCandidato(entrada.fonte, entrada.alvo, entrada.mapeamento, contexto);
+  const mapeamento = candidato.mapeamento;
+  const completa = avaliarV2(entrada.fonte, entrada.alvo, candidato, contexto, entrada.config);
+  const avaliacao: AvaliacaoInferirV2 = {
+    perfil: completa.perfil, rho4: completa.rho4, rho5: completa.rho5,
+    sistematicidade: completa.sistematicidade, isomorfismo: completa.isomorfismo,
+    categoriaGentner: completa.categoriaGentner,
+    ...(completa.justificativaDiagnostico === undefined ? {} : { justificativaDiagnostico: completa.justificativaDiagnostico }),
+    alertas: completa.alertas,
+  };
   const canonica = entradaCanonica("inferir-v2", { fonte: dominioCanonico(entrada.fonte), alvo: dominioCanonico(entrada.alvo), mapeamento, config: configuracaoCanonica(entrada.config as never), correspondencias: correspondenciasCanonicas(entrada.correspondencias ?? []) });
-  return finalizar({ ...(await metadados(canonica, entrada.config, sha256)), mapeamento, homologia, inferencias: inferencias.inferencias, rejeitadas: inferencias.rejeitadas }, sha256);
+  return finalizar({ ...(await metadados(canonica, entrada.config, sha256)), mapeamento, avaliacao, homologia: completa.homologia, inferencias: completa.inferencias, rejeitadas: completa.rejeitadas }, sha256);
 }
 
 export async function buscarV2(entrada: EntradaBuscarV2, sha256: FuncaoSha256): Promise<ResultadoBuscarV2> {

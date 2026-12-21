@@ -60,6 +60,40 @@ describe("operações públicas", () => {
     expect(resultado.conflitos).toEqual([]);
   });
 
+  it("inferir devolve o perfil das seis relações igual ao de mapear para o mesmo mapeamento", async () => {
+    const fonte = criarDominioValido();
+    const alvo = criarDominioValido();
+    const mapeado = await mapear(
+      { fonte, alvo, modalidade: "homologica", config: CONFIG_TESTE },
+      sha256Hex,
+    );
+    const melhor = mapeado.mapeamentos[0];
+    const resultado = await inferir(
+      { fonte, alvo, mapeamento: melhor.mapeamento, config: CONFIG_TESTE },
+      sha256Hex,
+    );
+    expect(resultado.avaliacao.perfil).toHaveLength(6);
+    expect(resultado.avaliacao.perfil).toEqual(melhor.perfil);
+    expect(resultado.avaliacao.sistematicidade).toBe(melhor.sistematicidade);
+    expect(resultado.avaliacao.isomorfismo).toBe(melhor.isomorfismo);
+    expect(resultado.avaliacao.categoriaGentner).toBe(melhor.categoriaGentner);
+    expect(resultado.avaliacao.alertas).toEqual(melhor.alertas);
+    await expect(
+      sha256Hex(bytesCanonicos(saidaSemResumoSaida(resultado as unknown as Record<string, unknown>))),
+    ).resolves.toBe(resultado.resumoSaida);
+  });
+
+  it("inferir avalia um mapeamento parcial sem aplicar limiar de modalidade", async () => {
+    const fonte = criarDominioValido();
+    const alvo = criarDominioValido();
+    const resultado = await inferir(
+      { fonte, alvo, mapeamento: { pares: [["a", "a"]] }, config: CONFIG_TESTE },
+      sha256Hex,
+    );
+    expect(resultado.avaliacao.perfil).toHaveLength(6);
+    expect(resultado.avaliacao.isomorfismo).toBe(false);
+  });
+
   it("propaga conflitos de predicado homônimo na saída pública", async () => {
     const fonte = criarDominioValido();
     fonte.predicados.push({ nome: "novo", aridade: 2, classe: "comum", simetrico: false });
