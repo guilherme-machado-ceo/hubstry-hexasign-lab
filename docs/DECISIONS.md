@@ -5,6 +5,50 @@ Formato: ADR leve (status, data, decisão, motivo, impacto). Decisões novas ent
 
 ---
 
+## ADR-019 — v2 como regra padrão do produto e tabela de correspondência um para um
+Status: accepted
+Date: 2026-12-21
+Decided by: autor da teoria
+
+Decision:
+1. As regras v2 (ADR-018, `config/modalidades.v2.json`) passam a ser a regra padrão do produto:
+   a API HTTP (tarefa 11) e a página web (tarefa 12) usam a rota v2. A rota v1 e
+   `config/modalidades.v1.json` permanecem imutáveis, como regressão histórica de H1 r2.
+2. A tabela de correspondência de predicados fica um para um: cada par tem peso 1
+   (`correspondencias.pesosPermitidos = [1]`) e a tabela é injetiva, como no MVP (ADR-016,
+   pendência 3). Pesos parciais e relações entre predicados ficam fora do produto.
+3. θ_s continua provisório (0,6) e marcado como não calibrado. Esta decisão não calibra θ_s
+   nem abre o conjunto de confirmação de `validacao/criterios.v1.2.md`.
+
+Reason:
+Com a v1, três das quatro codificações clássicas ficavam sem resultado no modo normal
+(ADR-016, pendência 2). A v2 resolve essa lacuna sem reinterpretar os resultados históricos.
+A tabela um para um mantém a correspondência como função, o que preserva o determinismo e a
+leitura simples do resultado.
+
+Verificação de integração (conjunto de calibração, não confirmação):
+Execução em 2026-12-21 sobre cópias dos quatro casos clássicos, motor 0.3.0, configuração
+2.0.0, modalidade homológica normal, buscas gulosa e exata, Node 22.24.0. Nenhum caso,
+limiar, expectativa ou critério foi alterado.
+- `h1-a-claude`: elegível; σ = 0,875; π = 0,375; mapeamento esperado; analogia.
+- `h1-a-glm`: elegível; σ = 1; π = 0,6; mapeamento esperado; analogia.
+- `h1-b-claude`: elegível; σ = 0,625; π = 0,5; mapeamento esperado; analogia.
+- `h1-b-glm`: elegível; σ = 0,75; π = 0,5; mapeamento esperado; analogia.
+Os quatro têm relação de ordem dois ou maior em `G ∪ IC_sist`, e as duas buscas devolvem o
+mesmo melhor mapeamento. Todas as inferências esperadas estão presentes; em `h1-a-claude`, a
+inferência `e-massa-atracao` sai com os argumentos do predicado simétrico `e` em outra ordem,
+o que não altera a inferência. As inferências de superfície (`quente-sol-planeta`,
+`r_diametro_bequer`, `r_diametro_frasco`, `r-pressao-a`, `r-pressao-b`) seguem marcadas como
+exploratórias. Os quatro casos foram usados no desenho da v2; o resultado verifica a
+integração e não serve como evidência de validade.
+
+Impact:
+As próximas entregas de produto (API e página) consomem a rota v2. A CLI atual segue na v1 até
+ganhar uma opção explícita de versão. Suíte de testes: 127 testes em 13 arquivos aprovados;
+`tsc -b` sem erros; lint sem erros.
+
+---
+
 ## ADR-018 — Decisões autorais para o motor de analogias v2
 Status: accepted
 Date: 2026-11-06
