@@ -15,6 +15,9 @@ Browser → Cloud Run → deterministic validation → MaaS → structured obser
 - `MAAS_BASE_URL`: MaaS API base URL for the account/region.
 - `MAAS_API_KEY`: MaaS API key. Keep it server-side.
 - `MAAS_MODEL`: MaaS model identifier, for example `glm-5.2`.
+- `AI_OBSERVATION_ENABLED`: set to `true` to turn the AI observation on. It is off by default. The server only reports it as on when `MAAS_BASE_URL` and `MAAS_API_KEY` are also set.
+
+The browser asks `GET /api/capabilities` (`{ "aiObservation": boolean }`) and shows the "Observação IA" button only when it is `true`. Any failure (missing route, non-JSON answer, network error) counts as off. With the observation off, `POST /api/maas/observe` answers 503 without calling the provider.
 
 Do not put these variables in Vite client code or expose them with a `VITE_` prefix.
 
