@@ -136,4 +136,21 @@ describe("inferências e homologia v2", () => {
     expect(resultado.inferencias[0]).toMatchObject({ classe: "SISTEMATICA_ANCESTRAL", exploratoria: false });
     expect(resultado.homologia.ICsistematicas).toEqual(["r4"]);
   });
+
+  it("inferirV2 devolve o perfil das seis relações igual ao de mapearV2 para o mesmo mapeamento", async () => {
+    const fonte = criarDominioValido();
+    const alvo = criarDominioValido();
+    const mapeado = await mapearV2({ fonte, alvo, modalidade: "homologica", config: CONFIG_V2 }, sha256Hex);
+    const melhor = mapeado.mapeamentos[0];
+    const resultado = await inferirV2({ fonte, alvo, mapeamento: melhor.mapeamento, config: CONFIG_V2 }, sha256Hex);
+    expect(resultado.avaliacao.perfil).toHaveLength(6);
+    expect(resultado.avaliacao.perfil).toEqual(melhor.perfil);
+    expect(resultado.avaliacao.perfil[1]).toBe(resultado.homologia.pi);
+    expect(resultado.avaliacao.rho4).toEqual(melhor.rho4);
+    expect(resultado.avaliacao.rho5).toEqual(melhor.rho5);
+    expect(resultado.avaliacao.sistematicidade).toBe(melhor.sistematicidade);
+    expect(resultado.avaliacao.categoriaGentner).toBe(melhor.categoriaGentner);
+    expect(resultado.homologia).toEqual(melhor.homologia);
+    expect(resultado.inferencias).toEqual(melhor.inferencias);
+  });
 });

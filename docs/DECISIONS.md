@@ -5,6 +5,41 @@ Formato: ADR leve (status, data, decisão, motivo, impacto). Decisões novas ent
 
 ---
 
+## ADR-021 — Significância de relações e perfil das seis relações na avaliação
+Status: accepted
+Date: 2026-12-21
+Decided by: autor da teoria
+
+Decision:
+1. A significância medida pelo HexaSign é significância de relações, no nível relacional e
+   semiótico, e não significância de palavras. As seis relações se aplicam a domínios de
+   entidades e relações; três delas (similitude, equivalência e simetria) têm origem na
+   teoria dos conjuntos, conforme o ADR-020. A aplicação a palavras isoladas nunca fez parte
+   da proposta.
+2. `inferir` e `inferirV2` passam a devolver o campo `avaliacao` com o perfil das seis
+   relações do mapeamento dado, calculado com as definições vigentes, sem as fórmulas
+   [Proposta] do ADR-020. Em v1: perfil, perfil binário quando configurado, sistematicidade,
+   isomorfismo e diagnóstico de Gentner. Em v2: perfil (ρ₂ = π), componentes de ρ₄ e ρ₅,
+   sistematicidade, isomorfismo e diagnóstico de Gentner com σ.
+3. A avaliação não aplica limiar de modalidade: devolve o perfil de qualquer mapeamento
+   válido, inclusive parcial.
+
+Reason:
+A função de avaliar (ADR-020, item 1) precisava devolver o perfil, e o motor já o calculava
+em `inferir` e `inferirV2` sem expô-lo. A métrica de superfície do laboratório publicado
+(`src/lib/hexa-engine.ts`, contagem de palavras) veio de uma leitura que aplicou a Álgebra a
+palavras, o que contraria a origem relacional da teoria.
+
+Impact:
+Nenhuma fórmula muda. A saída de `inferir` e `inferirV2` ganha o campo `avaliacao`, o que
+altera o `resumoSaida` dessas operações: hashes de saídas antigas dessas duas operações não
+batem com os novos; `mapear`, `buscar`, H1 r2 e ADR-019 não mudam. Testes
+conferem que o perfil da avaliação é igual ao de `mapear` e `mapearV2` para o mesmo
+mapeamento. O laboratório de palavras do site permanece como legado até decisão própria do
+autor; não deve ser apresentado como medida de significância da teoria.
+
+---
+
 ## ADR-020 — Duas funções do HexaSign, três relações da teoria dos conjuntos e as duas homologias
 Status: accepted (direção); fórmulas pendentes de aprovação
 Date: 2026-12-21
@@ -14,7 +49,8 @@ Decision:
 1. O HexaSign tem duas funções sobre o mesmo motor e as mesmas seis relações: avaliar a
    significância de um par de domínios com mapeamento dado e criar analogias procurando o
    mapeamento (`mapear`, `buscar`). Na avaliação, devolver o perfil das seis relações é
-   objetivo, não saída atual: `inferir` e `inferirV2` ainda não expõem esse perfil.
+   objetivo, não saída atual: `inferir` e `inferirV2` ainda não expõem esse perfil
+   (atendido pelo ADR-021 com as definições vigentes).
 2. Similitude, equivalência e simetria passam a ter o sentido da teoria dos conjuntos:
    similitude como semelhança de conjuntos ordenados (bijeção que preserva a ordem),
    equivalência como equipotência (bijeção) e simetria como propriedade de relação simétrica,
