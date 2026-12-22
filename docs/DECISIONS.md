@@ -5,6 +5,63 @@ Formato: ADR leve (status, data, decisão, motivo, impacto). Decisões novas ent
 
 ---
 
+## ADR-022 — Origem das seis relações e o trio de concordância
+Status: accepted (registro de origem); fórmulas pendentes de aprovação
+Date: 2026-12-22
+Decided by: autor da teoria
+
+Decision:
+1. As seis relações (similitude, homologia, equivalência, simetria, equilíbrio e compensação)
+   e suas formulações são do autor. Ferramentas de IA foram usadas apenas na redação de
+   documentos; não são fonte, e textos redigidos por IA não são citados como origem de
+   nenhuma relação.
+2. O trio de base, de origem na teoria dos conjuntos, é o das relações de concordância do
+   autor, registradas no whitepaper GuruDev (30/06/2025), seção 2.8
+   (https://www.dio.me/articles/whitepaper-gurudev-linguagem-de-programacao-ontologica-e-multissemiotica-d53c2024e0c9):
+   - similitude: concordância entre elementos de um mesmo conjunto (ex.: palavras derivadas
+     da mesma raiz);
+   - homologia: concordância entre elementos de conjuntos distintos (ex.: escalas musicais e
+     estruturas linguísticas);
+   - equivalência: concordância entre conjuntos distintos (ex.: tradução de conceitos
+     matemáticos para a linguagem natural).
+   Esse trio substitui o trio similitude, equivalência e simetria do ADR-020, item 2.
+3. Simetria tem origem matemática. Continua uma das seis relações, fora do trio de base.
+4. Compensação tem origem na formulação do autor "desenvolvimento de uma ideia plástica
+   inicial" (junho de 2025), a partir de leitura sobre arquitetura copiada à mão em caderno.
+   A referência bibliográfica está pendente; a atribuição a Le Corbusier não foi confirmada.
+5. A origem do equilíbrio ainda não está registrada. A modulação, que o autor formulou como
+   "inversão de um código plástico" (junho de 2025), fica registrada como ideia em aberto, sem
+   decisão sobre sua relação com o equilíbrio.
+
+Reason:
+O ADR-020 registrou como trio de base uma proposta feita na sessão de 2026-12-21, que o autor
+confirmou na hora. A busca posterior no acervo do autor encontrou formulação anterior e
+própria, escrita em termos de conjuntos ("mesmo conjunto", "conjuntos distintos") e
+apresentada como base conceitual das seis relações. O registro de origem deve seguir o texto
+do autor, e não a proposta da sessão.
+
+Impact:
+Nenhum código muda. O ADR-020, item 2, e a frase do ADR-021, item 1, sobre quais três relações
+vêm da teoria dos conjuntos ficam substituídos por este ADR. Na nota
+`docs/teoria/relacoes-conjuntos-e-homologia-v3.md`:
+- equivalência como equipotência (§3.1) permanece uma proposta de formalização, não a
+  definição do whitepaper. Ter a mesma quantidade de elementos não basta para a concordância
+  entre conjuntos que o exemplo da tradução descreve;
+- homologia entre elementos de conjuntos distintos é compatível com as duas homologias do
+  ADR-020, item 3;
+- a similitude como semelhança de conjuntos ordenados (§3.2) deixa de ser a definição de
+  similitude. Na leitura de conjuntos, concordância dentro de um mesmo conjunto corresponde a
+  pertencer à mesma classe. Como medir isso sobre um mapeamento entre dois domínios fica em
+  aberto, e a preservação de ordem pode ser reaproveitada em outra relação;
+  a cadeia de §3.4 (isomorfismo total ⇒ similitude ⇒ equivalência) fica suspensa até a
+  nova definição de similitude ser aprovada;
+- a simetria nos dois sentidos (§3.3) continua como proposta, agora fora do trio de base.
+Toda nova fórmula continua dependendo de aprovação do autor e de pré-registro (criterios.v1.3)
+antes de rodar casos de validação. Configuração v1, trilha v2, H1 r2, ADR-019 e ADR-021
+permanecem.
+
+---
+
 ## ADR-021 — Significância de relações e perfil das seis relações na avaliação
 Status: accepted
 Date: 2026-12-21
@@ -14,7 +71,7 @@ Decision:
 1. A significância medida pelo HexaSign é significância de relações, no nível relacional e
    semiótico, e não significância de palavras. As seis relações se aplicam a domínios de
    entidades e relações; três delas (similitude, equivalência e simetria) têm origem na
-   teoria dos conjuntos, conforme o ADR-020. A aplicação a palavras isoladas nunca fez parte
+   teoria dos conjuntos, conforme o ADR-020. (Trio corrigido pelo ADR-022.) A aplicação a palavras isoladas nunca fez parte
    da proposta.
 2. `inferir` e `inferirV2` passam a devolver o campo `avaliacao` com o perfil das seis
    relações do mapeamento dado, calculado com as definições vigentes, sem as fórmulas
@@ -55,6 +112,7 @@ Decision:
    similitude como semelhança de conjuntos ordenados (bijeção que preserva a ordem),
    equivalência como equipotência (bijeção) e simetria como propriedade de relação simétrica,
    aplicada à própria analogia (vale de S para T e de T para S).
+   (Trio substituído pelo ADR-022: similitude, homologia e equivalência.)
 3. A analogia homológica se bifurca em homologia semiótica, por estrutura (π, σ e ι do
    ADR-018), e homologia biológica, por descendência de um ancestral comum. Origem
    desconhecida é registrada como "origem indeterminada", e não como ausência de ancestral
