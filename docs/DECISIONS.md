@@ -50,6 +50,8 @@ vêm da teoria dos conjuntos ficam substituídos por este ADR. Na nota
   similitude. Na leitura de conjuntos, concordância dentro de um mesmo conjunto corresponde a
   pertencer à mesma classe. Como medir isso sobre um mapeamento entre dois domínios fica em
   aberto, e a preservação de ordem pode ser reaproveitada em outra relação;
+  a cadeia de §3.4 (isomorfismo total ⇒ similitude ⇒ equivalência) fica suspensa até a
+  nova definição de similitude ser aprovada;
 - a simetria nos dois sentidos (§3.3) continua como proposta, agora fora do trio de base.
 Toda nova fórmula continua dependendo de aprovação do autor e de pré-registro (criterios.v1.3)
 antes de rodar casos de validação. Configuração v1, trilha v2, H1 r2, ADR-019 e ADR-021

@@ -1,6 +1,6 @@
 # Relações de significância na teoria dos conjuntos e as duas homologias
 
-> Nota de revisão (2026-12-22): o ADR-022 substitui o trio de base desta nota. O trio de origem na teoria dos conjuntos é similitude (concordância entre elementos de um mesmo conjunto), homologia (entre elementos de conjuntos distintos) e equivalência (entre conjuntos distintos). A proposta de similitude como semelhança de conjuntos ordenados (§3.2) deixa de ser a definição de similitude; a simetria (§3.3) continua como proposta, fora do trio de base.
+> Nota de revisão (2026-12-22): o ADR-022 substitui o trio de base desta nota. O trio de origem na teoria dos conjuntos é similitude (concordância entre elementos de um mesmo conjunto), homologia (entre elementos de conjuntos distintos) e equivalência (entre conjuntos distintos). A proposta de similitude como semelhança de conjuntos ordenados (§3.2) deixa de ser a definição de similitude; a simetria (§3.3) continua como proposta, fora do trio de base. Por isso, a cadeia de §3.4 (isomorfismo total ⇒ similitude ⇒ equivalência) fica suspensa até a nova definição de similitude ser aprovada.
 
 **Autor da teoria:** Guilherme Gonçalves Machado
 **Situação:** nota de teoria registrada em 21/12/2026 (ADR-020). Nada aqui foi implementado nem validado. As fórmulas marcadas como **[Proposta]** aguardam a aprovação do autor antes de virar código.
