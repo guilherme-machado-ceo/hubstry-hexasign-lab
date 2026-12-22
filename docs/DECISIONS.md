@@ -16,7 +16,8 @@ Decision:
    documentos; não são fonte, e textos redigidos por IA não são citados como origem de
    nenhuma relação.
 2. O trio de base, de origem na teoria dos conjuntos, é o das relações de concordância do
-   autor, registradas no whitepaper GuruDev (2025), seção 2.8:
+   autor, registradas no whitepaper GuruDev (30/06/2025), seção 2.8
+   (https://www.dio.me/articles/whitepaper-gurudev-linguagem-de-programacao-ontologica-e-multissemiotica-d53c2024e0c9):
    - similitude: concordância entre elementos de um mesmo conjunto (ex.: palavras derivadas
      da mesma raiz);
    - homologia: concordância entre elementos de conjuntos distintos (ex.: escalas musicais e
@@ -43,7 +44,9 @@ Impact:
 Nenhum código muda. O ADR-020, item 2, e a frase do ADR-021, item 1, sobre quais três relações
 vêm da teoria dos conjuntos ficam substituídos por este ADR. Na nota
 `docs/teoria/relacoes-conjuntos-e-homologia-v3.md`:
-- equivalência como equipotência (§3.1) continua compatível com o trio do autor;
+- equivalência como equipotência (§3.1) permanece uma proposta de formalização, não a
+  definição do whitepaper. Ter a mesma quantidade de elementos não basta para a concordância
+  entre conjuntos que o exemplo da tradução descreve;
 - homologia entre elementos de conjuntos distintos é compatível com as duas homologias do
   ADR-020, item 3;
 - a similitude como semelhança de conjuntos ordenados (§3.2) deixa de ser a definição de
