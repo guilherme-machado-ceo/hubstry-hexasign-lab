@@ -12,9 +12,10 @@ Decided by: autor da teoria
 
 Decision:
 1. A significância medida pelo HexaSign é significância de relações, no nível relacional e
-   semiótico, e não significância de palavras. As seis relações derivam de relações
-   matemáticas da teoria dos conjuntos e se aplicam a domínios de entidades e relações. A
-   aplicação a palavras isoladas nunca fez parte da proposta.
+   semiótico, e não significância de palavras. As seis relações se aplicam a domínios de
+   entidades e relações; três delas (similitude, equivalência e simetria) têm origem na
+   teoria dos conjuntos, conforme o ADR-020. A aplicação a palavras isoladas nunca fez parte
+   da proposta.
 2. `inferir` e `inferirV2` passam a devolver o campo `avaliacao` com o perfil das seis
    relações do mapeamento dado, calculado com as definições vigentes, sem as fórmulas
    [Proposta] do ADR-020. Em v1: perfil, perfil binário quando configurado, sistematicidade,
@@ -30,8 +31,9 @@ em `inferir` e `inferirV2` sem expô-lo. A métrica de superfície do laboratór
 palavras, o que contraria a origem relacional da teoria.
 
 Impact:
-Nenhuma fórmula muda. A saída de `inferir` e `inferirV2` ganha um campo, o que altera o
-`resumoSaida` dessas operações; `mapear`, `buscar`, H1 r2 e ADR-019 não mudam. Testes
+Nenhuma fórmula muda. A saída de `inferir` e `inferirV2` ganha o campo `avaliacao`, o que
+altera o `resumoSaida` dessas operações: hashes de saídas antigas dessas duas operações não
+batem com os novos; `mapear`, `buscar`, H1 r2 e ADR-019 não mudam. Testes
 conferem que o perfil da avaliação é igual ao de `mapear` e `mapearV2` para o mesmo
 mapeamento. O laboratório de palavras do site permanece como legado até decisão própria do
 autor; não deve ser apresentado como medida de significância da teoria.
