@@ -13,4 +13,6 @@ COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/server ./server
 ENV NODE_ENV=production
+# Roda sem root
+USER node
 CMD ["node", "server/index.mjs"]
